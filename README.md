@@ -196,6 +196,19 @@ You can modify the models in `backend/main.py` if needed.
 - Multi-speaker audio is transcribed as a single stream; speaker labels/overlaps are not separated.
 - For best results: provide clear speech, minimal background noise, and avoid heavy overlap.
 
+## 🗣️ Optional Speaker Diarization (AssemblyAI)
+
+If you add `ASSEMBLYAI_API_KEY` in `backend/.env`, the backend will:
+- Use AssemblyAI for transcription with `speaker_labels: true`.
+- Return `speaker_segments` so the UI can show per-speaker text.
+- Fall back to Google Speech Recognition if AssemblyAI is unavailable.
+
+Environment variable:
+
+```env
+ASSEMBLYAI_API_KEY=your_assemblyai_key_here
+```
+
 ## 📝 Summarization Prompt
 
 The application uses this structured prompt for GPT-4:

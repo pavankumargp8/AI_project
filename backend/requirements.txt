@@ -6,3 +6,4 @@ python-dotenv==1.0.0
 pydantic==2.5.3
 SpeechRecognition==3.10.0
 pydub==0.25.1
+requests==2.31.0

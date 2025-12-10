@@ -10,6 +10,7 @@ function App() {
   const [audioFile, setAudioFile] = useState(null);
   const [transcript, setTranscript] = useState('');
   const [summary, setSummary] = useState('');
+  const [speakerSegments, setSpeakerSegments] = useState([]);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [error, setError] = useState('');
@@ -24,6 +25,7 @@ function App() {
     setFileSize(file.size);
     setTranscript('');
     setSummary('');
+    setSpeakerSegments([]);
     setError('');
   };
 
@@ -49,6 +51,7 @@ function App() {
       });
 
       setTranscript(response.data.transcript);
+      setSpeakerSegments(response.data.speaker_segments || []);
       setIsTranscribing(false);
     } catch (err) {
       setError(err.response?.data?.detail || 'Transcription failed. Please try again.');
@@ -82,6 +85,7 @@ function App() {
     setAudioFile(null);
     setTranscript('');
     setSummary('');
+    setSpeakerSegments([]);
     setError('');
     setFileName('');
     setFileSize(0);
@@ -187,7 +191,7 @@ function App() {
 
           {/* Transcript Preview */}
           {transcript && !isTranscribing && (
-            <TranscriptPreview transcript={transcript} />
+            <TranscriptPreview transcript={transcript} speakerSegments={speakerSegments} />
           )}
 
           {/* Summary Output */}

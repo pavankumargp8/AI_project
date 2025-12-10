@@ -1,10 +1,12 @@
 import React from 'react';
 
-function TranscriptPreview({ transcript }) {
+function TranscriptPreview({ transcript, speakerSegments = [] }) {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(transcript);
     alert('Transcript copied to clipboard!');
   };
+
+  const hasSpeakers = speakerSegments && speakerSegments.length > 0;
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
@@ -21,11 +23,22 @@ function TranscriptPreview({ transcript }) {
         </button>
       </div>
       
-      <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto">
-        <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-          {transcript}
-        </p>
-      </div>
+      {hasSpeakers ? (
+        <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto space-y-3">
+          {speakerSegments.map((seg, idx) => (
+            <div key={idx} className="flex items-start gap-2">
+              <span className="text-indigo-600 font-semibold whitespace-nowrap">Speaker {seg.speaker}:</span>
+              <span className="text-gray-700 leading-relaxed">{seg.text}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto">
+          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+            {transcript}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
