@@ -51,6 +51,9 @@ function SummaryOutput({ summary }) {
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="mb-4 rounded-lg bg-blue-50 border border-blue-200 p-4 text-sm text-blue-900">
+        Note: Speaker labels/overlaps are not separated; multi-speaker audio is transcribed as a single stream.
+      </div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">✨ AI-Generated Summary</h2>
         <button

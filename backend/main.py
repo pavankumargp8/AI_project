@@ -4,6 +4,8 @@ from pydantic import BaseModel
 import google.generativeai as genai
 import speech_recognition as sr
 from pydub import AudioSegment
+from pydub.silence import detect_nonsilent
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -97,13 +99,33 @@ async def transcribe_audio(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             content = await file.read()
             buffer.write(content)
-        
+
+        # Load audio for analysis and conversion
+        audio = AudioSegment.from_file(str(file_path))
+
         # Convert to WAV if needed (speech_recognition works best with WAV)
         if file_ext != ".wav":
-            audio = AudioSegment.from_file(str(file_path))
             audio.export(str(wav_path), format="wav")
         else:
             wav_path = file_path
+
+        # Basic silence/energy guard before transcription
+        duration_sec = len(audio) / 1000.0
+        silence_floor = audio.dBFS if not math.isinf(audio.dBFS) else -60.0
+        silence_thresh = max(silence_floor - 16, -55)  # adaptive but bounded
+        voiced_ranges = detect_nonsilent(audio, min_silence_len=300, silence_thresh=silence_thresh)
+        voiced_ms = sum(end - start for start, end in voiced_ranges)
+
+        if duration_sec < 0.8 or voiced_ms < 600:
+            # Clean up temporary files
+            if file_path.exists():
+                os.remove(file_path)
+            if wav_path != file_path and wav_path.exists():
+                os.remove(wav_path)
+            raise HTTPException(
+                status_code=400,
+                detail="No speech detected or audio is too short. Please provide a clearer/longer clip."
+            )
         
         # Use Google Speech Recognition (FREE) with chunking for long audio
         recognizer = sr.Recognizer()

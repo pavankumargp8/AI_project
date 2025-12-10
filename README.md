@@ -185,10 +185,16 @@ OPENAI_API_KEY=your_openai_api_key_here
 
 ### API Models Used
 
-- **Transcription**: `whisper-1`
-- **Summarization**: `gpt-4-turbo-preview`
+- **Transcription**: Google Speech Recognition (`speech_recognition` + `pydub`)
+- **Summarization**: `gemini-flash-lite-latest`
 
 You can modify the models in `backend/main.py` if needed.
+
+## 🛡️ Audio Quality & Multi-Speaker Notes
+
+- The backend rejects near-silent or ultra-short audio with a clear error (silence/energy guard).
+- Multi-speaker audio is transcribed as a single stream; speaker labels/overlaps are not separated.
+- For best results: provide clear speech, minimal background noise, and avoid heavy overlap.
 
 ## 📝 Summarization Prompt
 
