@@ -7,6 +7,27 @@ function TranscriptPreview({ transcript, speakerSegments = [] }) {
   };
 
   const hasSpeakers = speakerSegments && speakerSegments.length > 0;
+  
+  // Get speaker statistics for debugging
+  const getSpeakerStats = () => {
+    if (!hasSpeakers) return null;
+    
+    const speakers = new Map();
+    speakerSegments.forEach(seg => {
+      const speaker = seg.speaker;
+      if (!speakers.has(speaker)) {
+        speakers.set(speaker, { count: 0, totalChars: 0 });
+      }
+      const stats = speakers.get(speaker);
+      stats.count += 1;
+      stats.totalChars += (seg.text || '').length;
+    });
+    
+    return speakers;
+  };
+  
+  const speakerStats = getSpeakerStats();
+  const uniqueSpeakers = speakerStats ? Array.from(speakerStats.keys()).sort() : [];
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
@@ -23,20 +44,70 @@ function TranscriptPreview({ transcript, speakerSegments = [] }) {
         </button>
       </div>
       
-      {hasSpeakers ? (
-        <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto space-y-3">
-          {speakerSegments.map((seg, idx) => (
-            <div key={idx} className="flex items-start gap-2">
-              <span className="text-indigo-600 font-semibold whitespace-nowrap">Speaker {seg.speaker}:</span>
-              <span className="text-gray-700 leading-relaxed">{seg.text}</span>
-            </div>
-          ))}
-        </div>
+      {hasSpeakers && uniqueSpeakers.length > 1 ? (
+        <>
+          {/* Speaker Statistics */}
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-sm text-gray-600">
+              <strong>Speaker Detection:</strong> {uniqueSpeakers.length} speaker{uniqueSpeakers.length !== 1 ? 's' : ''} identified
+              {uniqueSpeakers.map(spk => {
+                const stats = speakerStats.get(spk);
+                return ` • Speaker ${spk}: ${stats.count} segment${stats.count !== 1 ? 's' : ''}`;
+              })}
+            </p>
+          </div>
+
+          {/* Speaker Segments */}
+          <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto space-y-3">
+            {speakerSegments.map((seg, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <span className="text-indigo-600 font-semibold whitespace-nowrap">Speaker {seg.speaker}:</span>
+                <span className="text-gray-700 leading-relaxed">{seg.text}</span>
+              </div>
+            ))}
+          </div>
+          
+          <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="text-xs text-gray-600">
+              ℹ️ Speaker identification powered by AssemblyAI diarization. Accuracy depends on audio clarity and speaker distinctiveness.
+            </p>
+          </div>
+        </>
+      ) : hasSpeakers ? (
+        <>
+          {/* Single speaker or no clear speaker identification */}
+          <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+            <p className="text-sm text-gray-600">
+              <strong>Note:</strong> Only 1 speaker detected. This may indicate:
+              <ul className="mt-2 ml-4 text-xs space-y-1">
+                <li>• Monologue or single speaker</li>
+                <li>• Similar voice characteristics between speakers</li>
+                <li>• Background noise affecting detection</li>
+                <li>• Audio too short for reliable speaker identification</li>
+              </ul>
+            </p>
+          </div>
+          
+          <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto space-y-3">
+            {speakerSegments.map((seg, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <span className="text-indigo-600 font-semibold whitespace-nowrap">Speaker {seg.speaker}:</span>
+                <span className="text-gray-700 leading-relaxed">{seg.text}</span>
+              </div>
+            ))}
+          </div>
+        </>
       ) : (
+        /* No speaker segmentation - show full transcript */
         <div className="bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto">
           <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
             {transcript}
           </p>
+          <div className="mt-4 p-3 bg-gray-100 border border-gray-300 rounded-lg">
+            <p className="text-xs text-gray-600">
+              💡 Tip: Speaker identification requires AssemblyAI API key. Set ASSEMBLYAI_API_KEY in .env for multi-speaker detection.
+            </p>
+          </div>
         </div>
       )}
     </div>
